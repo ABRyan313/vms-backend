@@ -1,0 +1,169 @@
+package com.example.vms;
+
+import com.example.vms.exception.custom.DuplicateResourceException;
+import com.example.vms.exception.custom.NotFoundException;
+import com.example.vms.mapper.VehicleMapper;
+import com.example.vms.model.domain.Vehicle;
+import com.example.vms.model.dto.CreateVehicleRequest;
+import com.example.vms.model.dto.UpdateVehicleRequest;
+import com.example.vms.persistence.entity.VehicleEntity;
+import com.example.vms.persistence.repository.VehicleRepository;
+import com.example.vms.service.VehicleService;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+public class VehicleServiceTest {
+
+    @InjectMocks
+    private VehicleService vehicleService;
+
+    @Mock
+    private VehicleRepository vehicleRepository;
+
+    @Mock
+    private VehicleMapper vehicleMapper;
+
+    @Test
+    void getAll_returnsMappedVehicles() {
+        Pageable pageable = PageRequest.of(0, 10);
+        VehicleEntity entity1 = mock(VehicleEntity.class);
+        VehicleEntity entity2 = mock(VehicleEntity.class);
+        Vehicle vehicle1 = mock(Vehicle.class);
+        Vehicle vehicle2 = mock(Vehicle.class);
+
+        when(vehicleRepository.findAll(pageable))
+                .thenReturn(new PageImpl<>(List.of(entity1, entity2), pageable, 2));
+        when(vehicleMapper.entityToDomain(entity1)).thenReturn(vehicle1);
+        when(vehicleMapper.entityToDomain(entity2)).thenReturn(vehicle2);
+
+        List<Vehicle> result = vehicleService.getAll(pageable);
+
+        assertEquals(List.of(vehicle1, vehicle2), result);
+        verify(vehicleRepository).findAll(pageable);
+        verify(vehicleMapper).entityToDomain(entity1);
+        verify(vehicleMapper).entityToDomain(entity2);
+    }
+
+    @Test
+    void create_shouldMapRequestAndReturnSavedVehicleId() {
+        CreateVehicleRequest request = new CreateVehicleRequest("DHAKA-1234", "Toyota", "Corolla");
+        VehicleEntity entityToSave = new VehicleEntity();
+        VehicleEntity savedEntity = new VehicleEntity();
+        savedEntity.setId(42L);
+
+        when(vehicleMapper.createRequestToEntity(request)).thenReturn(entityToSave);
+        when(vehicleRepository.save(entityToSave)).thenReturn(savedEntity);
+
+        Long result = vehicleService.create(request);
+
+        assertEquals(42L, result);
+        verify(vehicleMapper).createRequestToEntity(request);
+        verify(vehicleRepository).save(entityToSave);
+    }
+
+    @Test
+    void getById_returnsMappedVehicle() throws NotFoundException {
+        Long id = 1L;
+        VehicleEntity entity = mock(VehicleEntity.class);
+        Vehicle vehicle = mock(Vehicle.class);
+
+        when(vehicleRepository.findById(id)).thenReturn(Optional.of(entity));
+        when(vehicleMapper.entityToDomain(entity)).thenReturn(vehicle);
+
+        Vehicle result = vehicleService.getById(id);
+
+        assertSame(vehicle, result);
+        verify(vehicleMapper).entityToDomain(entity);
+    }
+
+    @Test
+    void getById_throwsNotFoundExceptionWhenVehicleDoesNotExist() {
+        Long id = 1L;
+        when(vehicleRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> vehicleService.getById(id));
+        verifyNoInteractions(vehicleMapper);
+    }
+
+    @Test
+    void update_shouldUpdateVehicle_whenVehicleExistsAndNumberIsUnique() {
+        Long id = 1L;
+        UpdateVehicleRequest request = new UpdateVehicleRequest("XYZ-999", "Honda", "Civic");
+
+        VehicleEntity entity = new VehicleEntity();
+        entity.setId(id);
+        entity.setVehicleNumber("ABC-123");
+        entity.setBrand("Toyota");
+        entity.setModel("Corolla");
+
+        when(vehicleRepository.findById(id)).thenReturn(Optional.of(entity));
+        when(vehicleRepository.existsByVehicleNumberAndIdNot("XYZ-999", id)).thenReturn(false);
+
+        vehicleService.update(id, request);
+
+        assertEquals("XYZ-999", entity.getVehicleNumber());
+        assertEquals("Honda", entity.getBrand());
+        assertEquals("Civic", entity.getModel());
+        verify(vehicleRepository).save(entity);
+    }
+
+    @Test
+    void update_shouldThrowNotFoundException_whenVehicleDoesNotExist() {
+        Long id = 1L;
+        UpdateVehicleRequest request = new UpdateVehicleRequest("XYZ-999", "Honda", "Civic");
+
+        when(vehicleRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> vehicleService.update(id, request));
+        verify(vehicleRepository, never()).save(any());
+    }
+
+    @Test
+    void update_shouldThrowDuplicateResourceException_whenVehicleNumberExistsForAnotherVehicle() {
+        Long id = 1L;
+        UpdateVehicleRequest request = new UpdateVehicleRequest("XYZ-999", "Honda", "Civic");
+
+        VehicleEntity entity = new VehicleEntity();
+        entity.setId(id);
+
+        when(vehicleRepository.findById(id)).thenReturn(Optional.of(entity));
+        when(vehicleRepository.existsByVehicleNumberAndIdNot("XYZ-999", id)).thenReturn(true);
+
+        assertThrows(DuplicateResourceException.class, () -> vehicleService.update(id, request));
+        verify(vehicleRepository, never()).save(any());
+    }
+
+    @Test
+    void delete_shouldDeleteVehicle_whenVehicleExists() throws NotFoundException {
+        Long vehicleId = 1L;
+        when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(new VehicleEntity()));
+
+        vehicleService.delete(vehicleId);
+
+        verify(vehicleRepository, times(1)).findById(vehicleId);
+        verify(vehicleRepository, times(1)).deleteById(vehicleId);
+    }
+
+    @Test
+    void delete_shouldThrowNotFoundException_whenVehicleDoesNotExist() {
+        Long vehicleId = 999L;
+        when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> vehicleService.delete(vehicleId));
+        verify(vehicleRepository, times(1)).findById(vehicleId);
+        verify(vehicleRepository, never()).deleteById(anyLong());
+    }
+}
