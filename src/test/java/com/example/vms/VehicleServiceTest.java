@@ -14,6 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -37,24 +38,31 @@ public class VehicleServiceTest {
     private VehicleMapper vehicleMapper;
 
     @Test
-    void getAll_returnsMappedVehicles() {
+    void getAll_shouldReturnMappedPage() {
         Pageable pageable = PageRequest.of(0, 10);
-        VehicleEntity entity1 = mock(VehicleEntity.class);
-        VehicleEntity entity2 = mock(VehicleEntity.class);
-        Vehicle vehicle1 = mock(Vehicle.class);
-        Vehicle vehicle2 = mock(Vehicle.class);
 
-        when(vehicleRepository.findAll(pageable))
-                .thenReturn(new PageImpl<>(List.of(entity1, entity2), pageable, 2));
-        when(vehicleMapper.entityToDomain(entity1)).thenReturn(vehicle1);
-        when(vehicleMapper.entityToDomain(entity2)).thenReturn(vehicle2);
+        VehicleEntity entity = new VehicleEntity();
+        entity.setId(1L);
+        entity.setVehicleNumber("ABC-123");
 
-        List<Vehicle> result = vehicleService.getAll(pageable);
+        Vehicle domain = new Vehicle();
+        domain.setId(1L);
+        domain.setVehicleNumber("ABC-123");
 
-        assertEquals(List.of(vehicle1, vehicle2), result);
+        Page<VehicleEntity> entityPage = new PageImpl<>(List.of(entity), pageable, 1);
+
+        when(vehicleRepository.findAll(pageable)).thenReturn(entityPage);
+        when(vehicleMapper.entityToDomain(entity)).thenReturn(domain);
+
+        Page<Vehicle> result = vehicleService.getAll(pageable);
+
+        assertNotNull(result);
+        assertEquals(1, result.getTotalElements());
+        assertEquals(1, result.getContent().size());
+        assertEquals(domain, result.getContent().get(0));
+
         verify(vehicleRepository).findAll(pageable);
-        verify(vehicleMapper).entityToDomain(entity1);
-        verify(vehicleMapper).entityToDomain(entity2);
+        verify(vehicleMapper).entityToDomain(entity);
     }
 
     @Test

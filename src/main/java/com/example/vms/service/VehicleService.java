@@ -11,6 +11,7 @@ import com.example.vms.persistence.repository.VehicleRepository;
 import lombok.RequiredArgsConstructor;
 
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -24,9 +25,9 @@ public class VehicleService {
     private final VehicleMapper vehicleMapper;
 
 
-    public List<Vehicle> getAll(Pageable pageable) {
-        List<VehicleEntity> entityList = vehicleRepository.findAll(pageable).getContent();
-        return entityList.stream().map(vehicleMapper::entityToDomain).toList();
+    public Page<Vehicle> getAll(Pageable pageable) {
+        return vehicleRepository.findAll(pageable)
+                .map(vehicleMapper::entityToDomain);
     }
 
 
@@ -57,7 +58,6 @@ public class VehicleService {
         var vehicleEntity = this.findEntityById(id);
         return vehicleMapper.entityToDomain(vehicleEntity);
     }
-
 
 
     /**
@@ -92,7 +92,6 @@ public class VehicleService {
         var updatedEntity = vehicleRepository.save(entity);
         return vehicleMapper.entityToDomain(updatedEntity);
     }
-
 
     public void delete(Long id) throws NotFoundException {
         this.findEntityById(id);
