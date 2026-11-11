@@ -1,6 +1,7 @@
 package com.example.vms.exception;
 
 import com.example.vms.exception.custom.DuplicateResourceException;
+import com.example.vms.exception.custom.InvalidCredentialsException;
 import com.example.vms.exception.custom.NotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -89,6 +90,19 @@ public class GlobalRestApiExceptionHandler {
                                 (existing, replacement) -> existing
                         ))
         );
+
+        return problemDetail;
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ProblemDetail handleInvalidCredentials(
+            InvalidCredentialsException ex) {
+
+        ProblemDetail problemDetail =
+                ProblemDetail.forStatus(HttpStatus.UNAUTHORIZED);
+
+        problemDetail.setTitle("Authentication Failed");
+        problemDetail.setDetail(ex.getMessage());
 
         return problemDetail;
     }
