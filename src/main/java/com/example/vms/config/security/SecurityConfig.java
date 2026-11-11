@@ -1,13 +1,12 @@
-package com.example.vms.config;
+package com.example.vms.config.security;
 
-import com.example.vms.security.AuthUserDetailService;
+import com.example.vms.security.AuthUserDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -24,7 +23,7 @@ import static org.springframework.security.config.Customizer.withDefaults;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final AuthUserDetailService authUserDetailService;
+    private final AuthUserDetailsService authUserDetailsService;
 
     /**
      * Configures HTTP security, public authentication endpoints,
@@ -34,28 +33,30 @@ public class SecurityConfig {
      * @return configured SecurityFilterChain
      * @throws Exception if security configuration fails
      */
+
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
-            throws Exception {
+    public SecurityFilterChain restApiSecurityFilterChain(
+            HttpSecurity http) throws Exception {
 
         http
-                .csrf(csrf -> csrf.disable())
+                .securityMatcher("/api/**")
+
+                .authorizeHttpRequests(requests -> requests
+                        .requestMatchers(
+                                "/api/auth/login",
+                                "/api/auth/register"
+                        ).permitAll()
+                        .anyRequest().authenticated()
+                )
+
+                .csrf(AbstractHttpConfigurer::disable)
 
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
 
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/api/auth/register",
-                                "/api/auth/login"
-                        ).permitAll()
-
-                        .anyRequest().authenticated()
-                )
-
-                .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(Customizer.withDefaults())
+                .oauth2ResourceServer(oauth2 ->
+                        oauth2.jwt(withDefaults())
                 );
 
         return http.build();
@@ -89,13 +90,10 @@ public class SecurityConfig {
      * @return an {@link AuthenticationManager} configured with the DAO authentication provider
      */
     @Bean
-    public AuthenticationManager authManager(
-            UserDetailsService authUserDetailsService,
-            PasswordEncoder passwordEncoder) {
-
+    public AuthenticationManager authManager(UserDetailsService authUserDetailsService,
+                                             PasswordEncoder passwordEncoder) {
         var authProvider = new DaoAuthenticationProvider(authUserDetailsService);
         authProvider.setPasswordEncoder(passwordEncoder);
-
         return new ProviderManager(authProvider);
     }
 }

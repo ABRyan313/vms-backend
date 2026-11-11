@@ -1,4 +1,4 @@
-package com.example.vms.config;
+package com.example.vms.config.security;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.beans.factory.annotation.Value;

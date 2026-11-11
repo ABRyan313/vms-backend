@@ -17,8 +17,6 @@ HELP.md
 # Spring Boot - Local Configuration
 # ==============================
 
-# Local database credentials
-/src/main/resources/application-local.properties
 
 # Environment variables / secrets
 .env
