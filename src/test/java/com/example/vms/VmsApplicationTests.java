@@ -9,5 +9,4 @@ class VmsApplicationTests {
 	@Test
 	void contextLoads() {
 	}
-
 }

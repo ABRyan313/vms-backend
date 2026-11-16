@@ -108,13 +108,9 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(List.of(
-                "http://localhost:5000",
-                "http://localhost:5001",
-                "http://localhost:5002",
-                "http://localhost:5003",
-                "http://localhost:5004",
-                "http://localhost:5005"
+        configuration.setAllowedOriginPatterns(List.of(
+                "http://localhost:*",
+                "http://127.0.0.1:*"
         ));
 
         configuration.setAllowedMethods(List.of(
