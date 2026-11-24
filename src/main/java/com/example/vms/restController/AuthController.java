@@ -1,4 +1,4 @@
-package com.example.vms.RestController;
+package com.example.vms.restController;
 
 import com.example.vms.model.dto.auth.AuthRequest;
 import com.example.vms.model.dto.auth.AuthResponse;
