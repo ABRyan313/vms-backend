@@ -169,8 +169,6 @@ DB_PASSWORD=your_mysql_password
 JWT_SECRET=your_secure_jwt_secret
 ```
 
-Never commit actual credentials or JWT secrets to version control.
-
 ### 4. Activate the Local Profile
 
 On Windows PowerShell:
