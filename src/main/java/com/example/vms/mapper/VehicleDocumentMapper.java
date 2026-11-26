@@ -16,20 +16,18 @@ public class VehicleDocumentMapper {
             VehicleDocumentEntity entity,
             int expiryWarningDays
     ) {
-
+        LocalDate today = LocalDate.now();
         LocalDate expiryDate = entity.getExpiryDate();
 
         DocumentStatus status = calculateStatus(
                 expiryDate,
+                today,
                 expiryWarningDays
         );
 
         Long daysUntilExpiry = expiryDate == null
                 ? null
-                : ChronoUnit.DAYS.between(
-                LocalDate.now(),
-                expiryDate
-        );
+                : ChronoUnit.DAYS.between(today, expiryDate);
 
         return new VehicleDocumentResponse(
                 entity.getId(),
@@ -38,8 +36,10 @@ public class VehicleDocumentMapper {
                 entity.getOriginalFilename(),
                 entity.getContentType(),
                 entity.getFileSize(),
+                entity.getIssueDate(),
                 expiryDate,
                 entity.getUploadedAt(),
+                entity.getUpdatedAt(),
                 status,
                 daysUntilExpiry
         );
@@ -47,14 +47,12 @@ public class VehicleDocumentMapper {
 
     private DocumentStatus calculateStatus(
             LocalDate expiryDate,
+            LocalDate today,
             int expiryWarningDays
     ) {
-
         if (expiryDate == null) {
-            return DocumentStatus.VALID;
+            return DocumentStatus.UNKNOWN;
         }
-
-        LocalDate today = LocalDate.now();
 
         if (expiryDate.isBefore(today)) {
             return DocumentStatus.EXPIRED;

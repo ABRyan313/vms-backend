@@ -1,6 +1,7 @@
 
 package com.example.vms.persistence.repository;
 
+import com.example.vms.model.enums.DocumentType;
 import com.example.vms.persistence.entity.VehicleDocumentEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -18,6 +19,11 @@ public interface VehicleDocumentRepository
     Optional<VehicleDocumentEntity> findByIdAndVehicle_Id(
             Long documentId,
             Long vehicleId
+    );
+
+    Optional<VehicleDocumentEntity> findByVehicle_IdAndDocumentType(
+            Long vehicleId,
+            DocumentType documentType
     );
 
     List<VehicleDocumentEntity> findAllByExpiryDateBefore(

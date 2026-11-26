@@ -10,23 +10,16 @@ import java.time.LocalDateTime;
 public record VehicleDocumentResponse(
 
         Long id,
-
         Long vehicleId,
-
         DocumentType documentType,
-
         String originalFilename,
-
         String contentType,
-
         Long fileSize,
-
+        LocalDate issueDate,
         LocalDate expiryDate,
-
         LocalDateTime uploadedAt,
-
+        LocalDateTime updatedAt,
         DocumentStatus status,
-
         Long daysUntilExpiry
 
 ) {
