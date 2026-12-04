@@ -11,6 +11,7 @@ import com.example.vms.persistence.repository.VehicleRepository;
 import com.example.vms.model.enums.VehicleStatus;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -18,6 +19,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.util.List;
 import java.util.Optional;
@@ -37,6 +39,7 @@ public class VehicleServiceTest {
     @Mock
     private VehicleMapper vehicleMapper;
 
+
     @Test
     void getAll_shouldReturnMappedPage() {
         Pageable pageable = PageRequest.of(0, 10);
@@ -49,19 +52,35 @@ public class VehicleServiceTest {
         domain.setId(1L);
         domain.setVehicleNumber("ABC-123");
 
-        Page<VehicleEntity> entityPage = new PageImpl<>(List.of(entity), pageable, 1);
+        Page<VehicleEntity> entityPage =
+                new PageImpl<>(List.of(entity), pageable, 1);
 
-        when(vehicleRepository.findAll(pageable)).thenReturn(entityPage);
-        when(vehicleMapper.entityToDomain(entity)).thenReturn(domain);
+        when(vehicleRepository.findAll(
+                ArgumentMatchers.<Specification<VehicleEntity>>any(),
+                eq(pageable)
+        )).thenReturn(entityPage);
 
-        Page<Vehicle> result = vehicleService.getAll(pageable);
+        when(vehicleMapper.entityToDomain(entity))
+                .thenReturn(domain);
+
+        Page<Vehicle> result = vehicleService.getAll(
+                pageable,
+                null,
+                null,
+                null,
+                null
+        );
 
         assertNotNull(result);
         assertEquals(1, result.getTotalElements());
         assertEquals(1, result.getContent().size());
         assertEquals(domain, result.getContent().get(0));
 
-        verify(vehicleRepository).findAll(pageable);
+        verify(vehicleRepository).findAll(
+                ArgumentMatchers.<Specification<VehicleEntity>>any(),
+                eq(pageable)
+        );
+
         verify(vehicleMapper).entityToDomain(entity);
     }
 

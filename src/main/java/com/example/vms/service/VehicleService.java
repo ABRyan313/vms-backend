@@ -6,8 +6,10 @@ import com.example.vms.mapper.VehicleMapper;
 import com.example.vms.model.domain.Vehicle;
 import com.example.vms.model.dto.CreateVehicleRequest;
 import com.example.vms.model.dto.UpdateVehicleRequest;
+import com.example.vms.model.enums.VehicleStatus;
 import com.example.vms.persistence.entity.VehicleEntity;
 import com.example.vms.persistence.repository.VehicleRepository;
+import com.example.vms.persistence.specification.VehicleSpecification;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
@@ -24,8 +26,19 @@ public class VehicleService {
     private final VehicleMapper vehicleMapper;
 
     @Transactional(readOnly = true)
-    public Page<Vehicle> getAll(Pageable pageable) {
-        return vehicleRepository.findAll(pageable)
+    public Page<Vehicle> getAll(  Pageable pageable,
+                                  String vehicleNumber,
+                                  String brand,
+                                  String model,
+                                  VehicleStatus status) {
+
+        var specification = VehicleSpecification.withFilters(
+                vehicleNumber,
+                brand,
+                model,
+                status
+        );
+        return vehicleRepository.findAll(specification, pageable)
                 .map(vehicleMapper::entityToDomain);
     }
 

@@ -3,6 +3,7 @@ package com.example.vms.restController;
 import com.example.vms.model.domain.Vehicle;
 import com.example.vms.model.dto.CreateVehicleRequest;
 import com.example.vms.model.dto.UpdateVehicleRequest;
+import com.example.vms.model.enums.VehicleStatus;
 import com.example.vms.service.VehicleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,14 +30,35 @@ public class VehicleController {
 
     private final VehicleService vehicleService;
 
-    @Operation(summary = "Get all Vehicle")
+    @Operation( summary = "Get all Vehicles",
+            description = "Retrieve vehicles with optional filtering, sorting and pagination.")
     @GetMapping
     public ResponseEntity<Page<Vehicle>> getAllVehicles(
+            @RequestParam(required = false)
+            String vehicleNumber,
+
+            @RequestParam(required = false)
+            String brand,
+
+            @RequestParam(required = false)
+            String model,
+
+            @RequestParam(required = false)
+            VehicleStatus status,
+
             @ParameterObject
             @PageableDefault(page = 0, size = 10)
             Pageable pageable) {
 
-        return ResponseEntity.ok(vehicleService.getAll(pageable));
+        return ResponseEntity.ok(
+                vehicleService.getAll(
+                        pageable,
+                        vehicleNumber,
+                        brand,
+                        model,
+                        status
+                )
+        );
     }
 
 
