@@ -8,6 +8,8 @@ import com.example.vms.model.dto.CreateVehicleRequest;
 import com.example.vms.model.dto.UpdateVehicleRequest;
 import com.example.vms.persistence.entity.VehicleEntity;
 import com.example.vms.persistence.repository.VehicleRepository;
+import com.example.vms.persistence.repository.DriverVehicleAssignmentRepository;
+import com.example.vms.exception.custom.BadRequestException;
 import com.example.vms.model.enums.VehicleStatus;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,6 +37,9 @@ public class VehicleServiceTest {
 
     @Mock
     private VehicleRepository vehicleRepository;
+
+    @Mock
+    private DriverVehicleAssignmentRepository assignmentRepository;
 
     @Mock
     private VehicleMapper vehicleMapper;
@@ -255,11 +260,24 @@ public class VehicleServiceTest {
     void delete_shouldDeleteVehicle_whenVehicleExists() throws NotFoundException {
         Long vehicleId = 1L;
         when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(new VehicleEntity()));
+        when(assignmentRepository.existsByVehicleId(vehicleId)).thenReturn(false);
 
         vehicleService.delete(vehicleId);
 
         verify(vehicleRepository, times(1)).findById(vehicleId);
+        verify(assignmentRepository).existsByVehicleId(vehicleId);
         verify(vehicleRepository, times(1)).deleteById(vehicleId);
+    }
+
+    @Test
+    void delete_shouldRejectVehicleWithAssignedDriver() {
+        Long vehicleId = 1L;
+        when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(new VehicleEntity()));
+        when(assignmentRepository.existsByVehicleId(vehicleId)).thenReturn(true);
+
+        assertThrows(BadRequestException.class, () -> vehicleService.delete(vehicleId));
+
+        verify(vehicleRepository, never()).deleteById(anyLong());
     }
 
     @Test
@@ -269,6 +287,7 @@ public class VehicleServiceTest {
 
         assertThrows(NotFoundException.class, () -> vehicleService.delete(vehicleId));
         verify(vehicleRepository, times(1)).findById(vehicleId);
+        verifyNoInteractions(assignmentRepository);
         verify(vehicleRepository, never()).deleteById(anyLong());
     }
 }

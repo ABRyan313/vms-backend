@@ -9,6 +9,8 @@ import com.example.vms.model.dto.UpdateVehicleRequest;
 import com.example.vms.model.enums.VehicleStatus;
 import com.example.vms.persistence.entity.VehicleEntity;
 import com.example.vms.persistence.repository.VehicleRepository;
+import com.example.vms.persistence.repository.DriverVehicleAssignmentRepository;
+import com.example.vms.exception.custom.BadRequestException;
 import com.example.vms.persistence.specification.VehicleSpecification;
 import lombok.RequiredArgsConstructor;
 
@@ -23,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class VehicleService {
 
     private final VehicleRepository vehicleRepository;
+    private final DriverVehicleAssignmentRepository assignmentRepository;
     private final VehicleMapper vehicleMapper;
 
     @Transactional(readOnly = true)
@@ -102,8 +105,16 @@ public class VehicleService {
         return vehicleMapper.entityToDomain(updatedEntity);
     }
 
+    @Transactional
     public void delete(Long id) {
         this.findEntityById(id);
+
+        if (assignmentRepository.existsByVehicleId(id)) {
+            throw new BadRequestException(
+                    "Vehicle currently has an assigned driver. Remove the assignment first."
+            );
+        }
+
         vehicleRepository.deleteById(id);
     }
 
