@@ -10,12 +10,11 @@ import com.example.vms.persistence.entity.VehicleEntity;
 import com.example.vms.persistence.repository.VehicleRepository;
 import lombok.RequiredArgsConstructor;
 
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 
 @RequiredArgsConstructor
 @Service
@@ -24,12 +23,11 @@ public class VehicleService {
     private final VehicleRepository vehicleRepository;
     private final VehicleMapper vehicleMapper;
 
-
+    @Transactional(readOnly = true)
     public Page<Vehicle> getAll(Pageable pageable) {
         return vehicleRepository.findAll(pageable)
                 .map(vehicleMapper::entityToDomain);
     }
-
 
     /**
      * Creates a vehicle from the supplied request.
@@ -54,7 +52,8 @@ public class VehicleService {
         return savedEntity.getId();
     }
 
-    public Vehicle getById(Long id) throws NotFoundException {
+    @Transactional(readOnly = true)
+    public Vehicle getById(Long id) {
         var vehicleEntity = this.findEntityById(id);
         return vehicleMapper.entityToDomain(vehicleEntity);
     }
@@ -72,11 +71,9 @@ public class VehicleService {
      * @throws DuplicateResourceException if another vehicle already uses the
      *         requested vehicle number
      */
+    @Transactional
     public Vehicle update(Long id, UpdateVehicleRequest request) {
-        var entity = vehicleRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException(
-                        "Vehicle not found"
-                ));
+        var entity = findEntityById(id);
 
         if (vehicleRepository.existsByVehicleNumberAndIdNot(
                 request.vehicleNumber(), id)) {
@@ -85,15 +82,14 @@ public class VehicleService {
             );
         }
 
-        entity.setVehicleNumber(request.vehicleNumber());
-        entity.setBrand(request.brand());
-        entity.setModel(request.model());
+        vehicleMapper.updateRequestToEntity(request, entity);
 
         var updatedEntity = vehicleRepository.save(entity);
+
         return vehicleMapper.entityToDomain(updatedEntity);
     }
 
-    public void delete(Long id) throws NotFoundException {
+    public void delete(Long id) {
         this.findEntityById(id);
         vehicleRepository.deleteById(id);
     }

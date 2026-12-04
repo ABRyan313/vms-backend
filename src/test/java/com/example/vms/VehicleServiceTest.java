@@ -9,6 +9,7 @@ import com.example.vms.model.dto.UpdateVehicleRequest;
 import com.example.vms.persistence.entity.VehicleEntity;
 import com.example.vms.persistence.repository.VehicleRepository;
 import com.example.vms.service.VehicleService;
+import com.example.vms.model.enums.VehicleStatus;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -67,7 +68,10 @@ public class VehicleServiceTest {
 
     @Test
     void create_shouldMapRequestAndReturnSavedVehicleId() {
-        CreateVehicleRequest request = new CreateVehicleRequest("DHAKA-1234", "Toyota", "Corolla");
+        CreateVehicleRequest request = new CreateVehicleRequest("DHAKA-1234",
+                "Toyota",
+                "Corolla",
+                null);
         VehicleEntity entityToSave = new VehicleEntity();
         VehicleEntity savedEntity = new VehicleEntity();
         savedEntity.setId(42L);
@@ -108,30 +112,105 @@ public class VehicleServiceTest {
 
     @Test
     void update_shouldUpdateVehicle_whenVehicleExistsAndNumberIsUnique() {
+        // Arrange
         Long id = 1L;
-        UpdateVehicleRequest request = new UpdateVehicleRequest("XYZ-999", "Honda", "Civic");
+
+        UpdateVehicleRequest request = new UpdateVehicleRequest(
+                "XYZ-999",
+                "Honda",
+                "Civic",
+                null
+        );
 
         VehicleEntity entity = new VehicleEntity();
         entity.setId(id);
         entity.setVehicleNumber("ABC-123");
         entity.setBrand("Toyota");
         entity.setModel("Corolla");
+        entity.setStatus(VehicleStatus.ACTIVE);
 
-        when(vehicleRepository.findById(id)).thenReturn(Optional.of(entity));
-        when(vehicleRepository.existsByVehicleNumberAndIdNot("XYZ-999", id)).thenReturn(false);
+        Vehicle domain = new Vehicle();
+        domain.setId(id);
+        domain.setStatus(VehicleStatus.MAINTENANCE);
 
-        vehicleService.update(id, request);
+        when(vehicleRepository.findById(id))
+                .thenReturn(Optional.of(entity));
 
-        assertEquals("XYZ-999", entity.getVehicleNumber());
-        assertEquals("Honda", entity.getBrand());
-        assertEquals("Civic", entity.getModel());
+        when(vehicleRepository.existsByVehicleNumberAndIdNot(
+                "XYZ-999", id
+        )).thenReturn(false);
+
+        when(vehicleMapper.updateRequestToEntity(request, entity))
+                .thenReturn(entity);
+
+        when(vehicleRepository.save(entity))
+                .thenReturn(entity);
+
+        when(vehicleMapper.entityToDomain(entity))
+                .thenReturn(domain);
+
+        // Act
+        Vehicle result = vehicleService.update(id, request);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(VehicleStatus.MAINTENANCE, result.getStatus());
+
+        verify(vehicleMapper).updateRequestToEntity(request, entity);
+        verify(vehicleRepository).save(entity);
+        verify(vehicleMapper).entityToDomain(entity);
+    }
+
+    @Test
+    void update_shouldPreserveExistingStatus_whenRequestStatusIsNull() {
+        // Arrange
+        Long id = 1L;
+
+        UpdateVehicleRequest request = new UpdateVehicleRequest(
+                "XYZ-999",
+                "Honda",
+                "Civic",
+                null
+        );
+
+        VehicleEntity entity = new VehicleEntity();
+        entity.setId(id);
+        entity.setVehicleNumber("ABC-123");
+        entity.setStatus(VehicleStatus.MAINTENANCE);
+
+        Vehicle domain = new Vehicle();
+        domain.setStatus(VehicleStatus.MAINTENANCE);
+
+        when(vehicleRepository.findById(id))
+                .thenReturn(Optional.of(entity));
+
+        when(vehicleRepository.existsByVehicleNumberAndIdNot(
+                "XYZ-999", id
+        )).thenReturn(false);
+
+        when(vehicleMapper.updateRequestToEntity(request, entity))
+                .thenReturn(entity);
+
+        when(vehicleRepository.save(entity))
+                .thenReturn(entity);
+
+        when(vehicleMapper.entityToDomain(entity))
+                .thenReturn(domain);
+
+        // Act
+        Vehicle result = vehicleService.update(id, request);
+
+        // Assert
+        assertEquals(VehicleStatus.MAINTENANCE, result.getStatus());
+
+        verify(vehicleMapper).updateRequestToEntity(request, entity);
         verify(vehicleRepository).save(entity);
     }
 
     @Test
     void update_shouldThrowNotFoundException_whenVehicleDoesNotExist() {
         Long id = 1L;
-        UpdateVehicleRequest request = new UpdateVehicleRequest("XYZ-999", "Honda", "Civic");
+        UpdateVehicleRequest request = new UpdateVehicleRequest("XYZ-999", "Honda", "Civic", null);
 
         when(vehicleRepository.findById(id)).thenReturn(Optional.empty());
 
@@ -142,7 +221,7 @@ public class VehicleServiceTest {
     @Test
     void update_shouldThrowDuplicateResourceException_whenVehicleNumberExistsForAnotherVehicle() {
         Long id = 1L;
-        UpdateVehicleRequest request = new UpdateVehicleRequest("XYZ-999", "Honda", "Civic");
+        UpdateVehicleRequest request = new UpdateVehicleRequest("XYZ-999", "Honda", "Civic", null);
 
         VehicleEntity entity = new VehicleEntity();
         entity.setId(id);

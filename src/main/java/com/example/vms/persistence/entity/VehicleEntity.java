@@ -1,5 +1,8 @@
 package com.example.vms.persistence.entity;
 
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import com.example.vms.model.enums.VehicleStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -29,4 +32,8 @@ public class VehicleEntity {
 
     @Column(nullable = false, length = 50)
     private String model;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private VehicleStatus status = VehicleStatus.ACTIVE;
 }

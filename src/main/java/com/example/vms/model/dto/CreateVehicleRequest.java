@@ -1,5 +1,6 @@
 package com.example.vms.model.dto;
 
+import com.example.vms.model.enums.VehicleStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -13,5 +14,7 @@ public record CreateVehicleRequest(@NotBlank(message = "Vehicle number is requir
 
                                    @NotBlank(message = "Vehicle model is required")
                                     @Size(max = 50)
-                                    String model) {
+                                    String model,
+
+                                   VehicleStatus status) {
 }

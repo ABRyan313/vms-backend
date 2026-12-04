@@ -1,5 +1,6 @@
 package com.example.vms.model.domain;
 
+import com.example.vms.model.enums.VehicleStatus;
 import lombok.*;
 
 @Setter
@@ -12,4 +13,5 @@ public class Vehicle {
     private String vehicleNumber;
     private String brand;
     private String model;
+    private VehicleStatus status;
 }
