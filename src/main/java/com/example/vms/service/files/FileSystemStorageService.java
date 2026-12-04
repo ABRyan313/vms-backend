@@ -3,13 +3,12 @@ package com.example.vms.service.files;
 import com.example.vms.config.StorageProperties;
 import com.example.vms.exception.custom.StorageException;
 import com.example.vms.exception.custom.StorageFileNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
-import org.springframework.util.FileSystemUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -17,12 +16,16 @@ import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.Locale;
 import java.util.UUID;
-import java.util.stream.Stream;
 
 @Service
+@ConditionalOnProperty(
+        prefix = "app.storage",
+        name = "provider",
+        havingValue = "local",
+        matchIfMissing = true
+)
 public class FileSystemStorageService implements StorageService {
 
     private final Path rootLocation;
@@ -81,16 +84,10 @@ public class FileSystemStorageService implements StorageService {
 
 
     @Override
-    public Path load(String filename) {
-        return resolveSafePath(filename);
-    }
-
-
-    @Override
     public Resource loadAsResource(String filename) {
 
         try {
-            Path file = load(filename);
+            Path file = resolveSafePath(filename);
             Resource resource = new UrlResource(file.toUri());
 
             if (resource.exists() && resource.isReadable()) {
