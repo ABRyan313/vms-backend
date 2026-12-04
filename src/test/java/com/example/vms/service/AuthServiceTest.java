@@ -1,4 +1,4 @@
-package com.example.vms;
+package com.example.vms.service;
 
 import com.example.vms.exception.custom.DuplicateResourceException;
 import com.example.vms.exception.custom.InvalidCredentialsException;
@@ -8,7 +8,6 @@ import com.example.vms.model.dto.auth.RegisterRequest;
 import com.example.vms.persistence.entity.UserEntity;
 import com.example.vms.persistence.repository.UserRepository;
 import com.example.vms.security.JwtTokenService;
-import com.example.vms.service.AuthService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;

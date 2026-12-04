@@ -1,4 +1,4 @@
-package com.example.vms;
+package com.example.vms.service;
 
 import com.example.vms.exception.custom.DuplicateResourceException;
 import com.example.vms.exception.custom.NotFoundException;
@@ -8,7 +8,6 @@ import com.example.vms.model.dto.CreateVehicleRequest;
 import com.example.vms.model.dto.UpdateVehicleRequest;
 import com.example.vms.persistence.entity.VehicleEntity;
 import com.example.vms.persistence.repository.VehicleRepository;
-import com.example.vms.service.VehicleService;
 import com.example.vms.model.enums.VehicleStatus;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

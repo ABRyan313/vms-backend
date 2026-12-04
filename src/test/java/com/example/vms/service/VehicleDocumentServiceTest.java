@@ -1,4 +1,4 @@
-package com.example.vms;
+package com.example.vms.service;
 
 import com.example.vms.exception.custom.NotFoundException;
 import com.example.vms.exception.custom.StorageException;
@@ -12,7 +12,6 @@ import com.example.vms.persistence.entity.VehicleDocumentEntity;
 import com.example.vms.persistence.entity.VehicleEntity;
 import com.example.vms.persistence.repository.VehicleDocumentRepository;
 import com.example.vms.persistence.repository.VehicleRepository;
-import com.example.vms.service.VehicleDocumentService;
 import com.example.vms.service.files.StorageService;
 import com.example.vms.service.validator.VehicleDocumentFileValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,7 +58,7 @@ class VehicleDocumentServiceTest {
     private VehicleDocumentFileValidator fileValidator;
 
     @InjectMocks
-    private VehicleDocumentService documentService;
+    private com.example.vms.service.VehicleDocumentService documentService;
 
     private VehicleEntity vehicle;
 

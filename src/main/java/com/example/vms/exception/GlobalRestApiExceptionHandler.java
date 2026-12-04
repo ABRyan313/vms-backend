@@ -41,7 +41,8 @@ public class GlobalRestApiExceptionHandler {
     }
 
     /**
-     * Handles attempts to create a resource that already exists.
+     * Handles attempts to create or update a resource
+     * that conflicts with an existing resource.
      */
     @ExceptionHandler(DuplicateResourceException.class)
     public ProblemDetail handleDuplicateResourceException(

@@ -1,4 +1,4 @@
-package com.example.vms;
+package com.example.vms.service;
 
 import com.example.vms.config.S3StorageProperties;
 import com.example.vms.exception.custom.StorageException;
