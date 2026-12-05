@@ -1,5 +1,6 @@
 package com.example.vms.persistence.repository;
 
+import com.example.vms.model.enums.VehicleStatus;
 import com.example.vms.persistence.entity.VehicleEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -15,4 +16,6 @@ public interface VehicleRepository extends JpaRepository<VehicleEntity, Long>,
             String vehicleNumber,
             Long id
     );
+
+    long countByStatus(VehicleStatus status);
 }

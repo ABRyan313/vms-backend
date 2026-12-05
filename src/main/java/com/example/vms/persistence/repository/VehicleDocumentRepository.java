@@ -34,4 +34,15 @@ public interface VehicleDocumentRepository
             LocalDate startDate,
             LocalDate endDate
     );
+
+    long countByExpiryDateIsNull();
+
+    long countByExpiryDateBefore(LocalDate date);
+
+    long countByExpiryDateBetween(
+            LocalDate startDate,
+            LocalDate endDate
+    );
+
+    long countByExpiryDateAfter(LocalDate date);
 }
