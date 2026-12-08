@@ -34,7 +34,7 @@ import java.util.List;
                 + "and deleting vehicle documents"
 )
 @RestController
-@RequestMapping("/api/vehicles/{vehicleId}/documents")
+@RequestMapping("/vehicles/{vehicleId}/documents")
 @RequiredArgsConstructor
 @Validated
 public class VehicleDocumentController {

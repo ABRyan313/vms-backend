@@ -1,19 +1,23 @@
 package com.example.vms.security;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 
 @Service
 @RequiredArgsConstructor
 public class JwtTokenService {
     private final JwtEncoder encoder;
     private final JwtDecoder decoder;
+
+    @Value("${jwt.expiration}")
+    private Duration jwtExpiration;
 
     /**
      * Generates a JWT token for the authenticated user.
@@ -27,7 +31,7 @@ public class JwtTokenService {
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("self")
                 .issuedAt(now)
-                .expiresAt(now.plus(10, ChronoUnit.MINUTES))
+                .expiresAt(now.plus(jwtExpiration))
                 .subject(authentication.getName())
                 .build();
 

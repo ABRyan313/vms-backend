@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record CreateVehicleRequest(@NotBlank(message = "Vehicle number is required")
-                                    @Size(max = 20)
+                                    @Size(max = 30)
                                     String vehicleNumber,
 
                                    @NotBlank(message = "Vehicle brand is required")

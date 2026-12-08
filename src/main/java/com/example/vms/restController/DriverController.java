@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "Driver Resource", description = "API for managing drivers")
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/drivers")
+@RequestMapping("/drivers")
 public class DriverController {
 
     private final DriverService driverService;

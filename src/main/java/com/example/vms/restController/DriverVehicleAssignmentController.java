@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 )
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api")
+@RequestMapping
 public class DriverVehicleAssignmentController {
 
     private final DriverVehicleAssignmentService assignmentService;

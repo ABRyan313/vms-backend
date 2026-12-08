@@ -26,7 +26,7 @@ import java.util.List;
 )
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/vehicles/{vehicleId}/maintenance")
+@RequestMapping("/vehicles/{vehicleId}/maintenance")
 public class VehicleMaintenanceController {
 
     private final VehicleMaintenanceService maintenanceService;

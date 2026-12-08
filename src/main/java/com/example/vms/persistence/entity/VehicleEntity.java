@@ -24,7 +24,7 @@ public class VehicleEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "vehicle_number", nullable = false, length = 20)
+    @Column(name = "vehicle_number", nullable = false, length = 30)
     private String vehicleNumber;
 
     @Column(nullable = false, length = 50)
