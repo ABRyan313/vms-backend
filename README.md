@@ -1,133 +1,162 @@
-# Vehicle Management System (VMS) – Backend
+# Vehicle Management System (VMS) — Backend
 
-A RESTful backend application for managing vehicles, developed using **Java 17, Spring Boot, Spring Security, and MySQL**.
+A RESTful backend application for managing vehicle fleets, drivers, vehicle assignments, documents, and maintenance records. The system also provides dashboard statistics and JWT-based authentication.
 
-The application provides vehicle management APIs, JWT-based authentication, request validation, centralized exception handling, and interactive API documentation through Swagger UI.
-
-## Features
-
-- **Vehicle Management** – Create, retrieve, update, and delete vehicles.
-- **Pagination** – Retrieve vehicles through paginated endpoints.
-- **Authentication** – JWT-based user authentication.
-- **User Registration** – Register new user accounts.
-- **Authorization** – Secure API access using Spring Security.
-- **Validation** – Request validation using Jakarta Bean Validation.
-- **Exception Handling** – Centralized REST API exception handling.
-- **API Documentation** – Interactive Swagger/OpenAPI documentation.
-- **Database Integration** – MySQL with Spring Data JPA.
-- **Password Security** – Password hashing using BCrypt.
-- **Testing** – Unit and application tests using Spring Boot Test.
-
-## Tech Stack
+## Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Java 17 | Programming language |
 | Spring Boot 4.1.2 | Backend framework |
 | Spring Web | REST API development |
-| Spring Security | Authentication and authorization |
-| Spring Data JPA | Database persistence |
+| Spring Data JPA | Database access and ORM |
 | MySQL | Relational database |
-| Maven | Build and dependency management |
-| JWT | Stateless authentication |
-| Jakarta Bean Validation | Request validation |
-| Springdoc OpenAPI | API documentation |
-| JUnit / Spring Boot Test | Testing |
+| Spring Security | Application security |
+| OAuth2 Resource Server | JWT authentication |
+| Bean Validation | Request validation |
+| Lombok | Boilerplate code reduction |
+| Springdoc OpenAPI 3.2.0 | API documentation |
+| AWS SDK for Java 2.31.54 | Amazon S3 integration |
+| Maven | Dependency and build management |
+| JUnit 5 / Spring Boot Test | Testing |
+
+## Features
+
+### 1. Authentication and Security
+- User registration and login.
+- JWT-based authentication.
+- Stateless security configuration.
+- Protected API endpoints.
+- Configurable JWT settings.
+
+### 2. Vehicle Management
+- Create, retrieve, update, and delete vehicles.
+- Manage vehicle status:
+  - `ACTIVE`
+  - `INACTIVE`
+  - `MAINTENANCE`
+- Prevent duplicate vehicle numbers.
+- Server-side filtering using JPA Specifications.
+- Pagination and sorting.
+
+### 3. Driver Management
+- Create, retrieve, update, and delete drivers.
+- Manage driver status.
+- Filter driver records.
+- Assign drivers to vehicles.
+
+### 4. Driver–Vehicle Assignment
+- Assign drivers to vehicles.
+- Manage driver–vehicle assignment records.
+- Maintain assignment information.
+
+### 5. Vehicle Document Management
+- Upload vehicle documents.
+- Replace existing documents.
+- Download documents.
+- Delete documents.
+- Maintain issue dates and expiry dates.
+- Track document expiry status:
+  - Valid
+  - Expiring soon
+  - Expired
+- Support multiple document types, including:
+  - Registration
+  - Tax Token
+  - Insurance
+  - Fitness Certificate
+  - Other
+- Store files using local filesystem or Amazon S3 storage implementations.
+
+### 6. Vehicle Maintenance Management
+- Create maintenance records.
+- Update maintenance records.
+- Retrieve maintenance history.
+- Maintain maintenance information such as date, type, cost, workshop/vendor, and notes.
+
+### 7. Dashboard and Summary
+- Total vehicle statistics.
+- Active vehicle statistics.
+- Maintenance vehicle statistics.
+- Vehicle document statistics.
+- Maintenance statistics.
 
 ## Project Structure
 
+The application follows a layered architecture.
+
 ```text
-
-vms/
-├── .mvn/
-│   └── wrapper/
-│       └── maven-wrapper.properties
-├── src/
-│   ├── main/
-│   │   ├── java/
-│   │   │   └── com/
-│   │   │       └── example/
-│   │   │           └── vms/
-│   │   │               ├── VmsApplication.java
-│   │   │               │
-│   │   │               ├── config/
-│   │   │               │   ├── SwaggerConfig.java
-│   │   │               │   └── security/
-│   │   │               │       ├── JwtConfig.java
-│   │   │               │       └── SecurityConfig.java
-│   │   │               │
-│   │   │               ├── exception/
-│   │   │               │   ├── GlobalRestApiExceptionHandler.java
-│   │   │               │   └── custom/
-│   │   │               │       ├── DuplicateResourceException.java
-│   │   │               │       ├── InvalidCredentialsException.java
-│   │   │               │       └── NotFoundException.java
-│   │   │               │
-│   │   │               ├── mapper/
-│   │   │               │   └── VehicleMapper.java
-│   │   │               │
-│   │   │               ├── model/
-│   │   │               │   ├── domain/
-│   │   │               │   │   └── Vehicle.java
-│   │   │               │   └── dto/
-│   │   │               │       ├── auth/
-│   │   │               │       │   ├── AuthRequest.java
-│   │   │               │       │   ├── AuthResponse.java
-│   │   │               │       │   └── RegisterRequest.java
-│   │   │               │       ├── CreateVehicleRequest.java
-│   │   │               │       └── UpdateVehicleRequest.java
-│   │   │               │
-│   │   │               ├── persistence/
-│   │   │               │   ├── entity/
-│   │   │               │   │   ├── UserEntity.java
-│   │   │               │   │   └── VehicleEntity.java
-│   │   │               │   └── repository/
-│   │   │               │       ├── UserRepository.java
-│   │   │               │       └── VehicleRepository.java
-│   │   │               │
-│   │   │               ├── RestController/
-│   │   │               │   ├── AuthController.java
-│   │   │               │   └── VehicleController.java
-│   │   │               │
-│   │   │               ├── security/
-│   │   │               │   ├── AuthUser.java
-│   │   │               │   ├── AuthUserDetailsService.java
-│   │   │               │   └── JwtTokenService.java
-│   │   │               │
-│   │   │               └── service/
-│   │   │                   ├── AuthService.java
-│   │   │                   └── VehicleService.java
-│   │   │
-│   │   └── resources/
-│   │       ├── application.properties
-│   │       ├── application-local.properties
-│   │       └── application-prod.properties
-│   │
-│   └── test/
-│       └── java/
-│           └── com/
-│               └── example/
-│                   └── vms/
-│                       ├── AuthServiceTest.java
-│                       ├── VehicleServiceTest.java
-│                       └── VmsApplicationTests.java
+com.example.vms
 │
-├── .gitignore
-├── mvnw
-├── mvnw.cmd
-├── pom.xml
-└── README.md
-
+├── config
+│   ├── security
+│   ├── S3Config.java
+│   ├── S3StorageProperties.java
+│   ├── StorageProperties.java
+│   └── SwaggerConfig.java
+│
+├── exception
+│   ├── custom
+│   └── GlobalRestApiExceptionHandler.java
+│
+├── mapper
+│   ├── DriverMapper.java
+│   ├── VehicleDocumentMapper.java
+│   ├── VehicleMaintenanceMapper.java
+│   └── VehicleMapper.java
+│
+├── model
+│   ├── domain
+│   ├── dto
+│   │   ├── assignment
+│   │   ├── auth
+│   │   ├── dashboard
+│   │   ├── document
+│   │   ├── driver
+│   │   └── maintenance
+│   └── enums
+│
+├── persistence
+│   ├── entity
+│   ├── repository
+│   └── specification
+│
+├── restController
+│
+├── security
+│
+├── service
+│   └── files
+│
+└── VmsApplication.java
 ```
+
+### Architectural Responsibilities
+
+| Package | Responsibility |
+|---|---|
+| `config` | Application configuration, storage configuration, Swagger, and security configuration |
+| `exception` | Global REST API exception handling and custom exceptions |
+| `mapper` | Mapping between domain models, DTOs, and persistence entities |
+| `model.domain` | Core domain models |
+| `model.dto` | Request and response DTOs |
+| `model.enums` | Application enumerations |
+| `persistence.entity` | JPA entities |
+| `persistence.repository` | Spring Data JPA repositories |
+| `persistence.specification` | Dynamic filtering specifications |
+| `restController` | REST API endpoints |
+| `security` | Authentication-related components and JWT services |
+| `service` | Business logic |
+| `service.files` | File validation, document management, and storage implementations |
 
 ## Prerequisites
 
-Ensure the following software is installed:
+Make sure the following are installed:
 
-- Java JDK 17
+- JDK 17
 - MySQL Server
 - Git
-- Maven (optional when using Maven Wrapper)
+- Maven (optional, since the project includes Maven Wrapper)
 
 ## Getting Started
 
@@ -135,196 +164,119 @@ Ensure the following software is installed:
 
 ```bash
 git clone https://github.com/ABRyan313/vms-backend.git
+```
+
+Navigate into the project:
+
+```bash
 cd vms-backend
 ```
 
-### 2. Create the MySQL Database
+### 2. Configure Environment Variables
 
-Create the database using MySQL:
+Configure the required environment variables before running the application.
+
+| Variable | Purpose |
+|---|---|
+| `DB_USERNAME` | MySQL username |
+| `DB_PASSWORD` | MySQL password |
+| `JWT_SECRET` | Secret used for JWT signing and verification |
+
+Do not commit actual credentials or secrets to version control.
+
+### 3. Configure the Database
+
+Create the MySQL database:
 
 ```sql
 CREATE DATABASE vehicle_db;
 ```
 
-### 3. Configure Environment Variables
+Configure the database connection in the appropriate application profile properties file.
 
-The application uses environment variables for database credentials and JWT configuration.
+### 4. Run the Application
 
-Required variables:
+The project uses Spring profiles.
 
-| Variable | Description |
-|---|---|
-| `DB_USERNAME` | MySQL username |
-| `DB_PASSWORD` | MySQL password |
-| `JWT_SECRET` | JWT signing secret |
-| `DB_URL` | Production database URL |
-
-For local development, the database URL is configured in `application-local.properties`.
-
-Example:
-
-```text
-DB_USERNAME=your_mysql_username
-DB_PASSWORD=your_mysql_password
-JWT_SECRET=your_secure_jwt_secret
-```
-
-### 4. Activate the Local Profile
-
-On Windows PowerShell:
+For local development:
 
 ```powershell
-$env:SPRING_PROFILES_ACTIVE="local"
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
-The local profile uses:
-
-```text
-jdbc:mysql://localhost:3306/vehicle_db
-```
-
-### 5. Run the Application
-
-Using Maven Wrapper on Windows:
+For the production profile, configure the production environment and use:
 
 ```powershell
-.\mvnw.cmd spring-boot:run
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=prod"
 ```
 
-Or using Maven:
+### 5. Build the Project
 
-```bash
-mvn spring-boot:run
+```powershell
+.\mvnw.cmd clean install
 ```
 
-The application runs at:
-
-```text
-http://localhost:8080
-```
-
-## API Documentation
-
-Swagger UI provides interactive documentation for the REST API.
-
-**Swagger UI:**
-
-http://localhost:8080/swagger-ui/index.html
-
-**OpenAPI JSON:**
-
-http://localhost:8080/v3/api-docs
-
-## REST API Endpoints
-
-### Authentication
-
-Base URL: `/api/auth`
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register a new user |
-| POST | `/api/auth/login` | Authenticate and obtain JWT |
-
-### Vehicle Management
-
-Base URL: `/api/vehicles`
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/vehicles` | Retrieve paginated vehicles |
-| GET | `/api/vehicles/{id}` | Retrieve vehicle by ID |
-| POST | `/api/vehicles` | Create a vehicle |
-| PUT | `/api/vehicles/{id}` | Update a vehicle |
-| DELETE | `/api/vehicles/{id}` | Delete a vehicle |
-
-### Pagination
-
-Example request:
-
-```http
-GET /api/vehicles?page=0&size=10
-```
-
-Pagination defaults:
-
-- Default page: `0`
-- Default page size: `10`
-- Maximum page size: `100`
-
-## Authentication
-
-The application uses JWT-based authentication.
-
-To access protected endpoints, include the JWT in the request header:
-
-```http
-Authorization: Bearer <your_jwt_token>
-```
-
-Obtain the token by logging in through:
-
-```http
-POST /api/auth/login
-```
-
-## Error Handling
-
-The application uses centralized exception handling to provide consistent REST API error responses.
-
-Common HTTP status codes:
-
-| Status | Description |
-|---|---|
-| 200 OK | Request successful |
-| 201 Created | Resource created |
-| 204 No Content | Resource deleted successfully |
-| 400 Bad Request | Invalid request or validation failure |
-| 401 Unauthorized | Authentication required or invalid |
-| 403 Forbidden | Access denied |
-| 404 Not Found | Resource not found |
-| 409 Conflict | Resource conflict |
-| 500 Internal Server Error | Unexpected server error |
-
-## Configuration Profiles
-
-The application supports environment-specific configuration through Spring profiles.
-
-| Profile | Configuration File | Purpose |
-|---|---|---|
-| `local` | `application-local.properties` | Local development |
-| `prod` | `application-prod.properties` | Production environment |
-
-Shared configuration is maintained in `application.properties`.
-
-Sensitive configuration values are supplied through environment variables.
-
-## Testing
-
-Run the test suite using Maven Wrapper:
+### 6. Run Tests
 
 ```powershell
 .\mvnw.cmd test
 ```
 
-The project includes tests for:
+## API Documentation
 
-- Authentication service
-- Vehicle service
-- Application context
+The project uses Springdoc OpenAPI for API documentation.
 
-## Security
+After starting the application, access Swagger UI at:
 
-- Passwords are hashed using BCrypt.
-- JWT secrets are provided through environment variables.
-- Database credentials are not stored in source code.
-- Protected endpoints are secured through Spring Security.
-- Request validation is applied to incoming data.
-- Authentication uses JWT tokens.
+```text
+http://localhost:8080/swagger-ui/index.html
+```
+
+OpenAPI specification:
+
+```text
+http://localhost:8080/v3/api-docs
+```
+
+Use Swagger UI to explore endpoints, inspect request/response structures, and test API operations.
+
+## Configuration Profiles
+
+The application contains three configuration files:
+
+| File | Purpose |
+|---|---|
+| `application.properties` | Common application configuration |
+| `application-local.properties` | Local development configuration |
+| `application-prod.properties` | Production configuration |
+
+Keep sensitive values in environment variables rather than hardcoding them in configuration files.
+
+## File Storage
+
+The application includes two storage implementations:
+
+- `FileSystemStorageService` — local filesystem storage.
+- `S3StorageService` — Amazon S3 storage.
+
+Storage configuration is organized under the `config` package, including:
+
+- `StorageProperties`
+- `S3StorageProperties`
+- `S3Config`
+
+Configure the required storage settings and AWS credentials for the selected storage implementation before using document upload and download functionality.
+
+## Testing
+
+The project uses Spring Boot Test and JUnit for automated testing.
+
+Run the complete test suite:
+
+```powershell
+.\mvnw.cmd test
+```
 
 ## License
 
-This project is currently developed for educational and development purposes.
-
-A formal license may be added in the future.
-
+This project is developed as a Vehicle Management System application.
